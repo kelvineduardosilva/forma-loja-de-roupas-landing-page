@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="FORMA. Moda contemporânea para diferentes maneiras de viver. Uma loja demonstrativa da Cypher Sistemas.">
+  <meta property="og:title" content="FORMA. | Vista sua própria essência.">
+  <meta property="og:description" content="Moda contemporânea para diferentes maneiras de viver.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="%BASE_URL%images/campaigns/campanha-editorial-1440.webp">
+  <link rel="icon" href="./public/favicon.svg" type="image/svg+xml">
+  <title>FORMA. | Vista sua própria essência.</title>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-header"></header>
+  <main id="conteudo" tabindex="-1"></main>
+  <footer class="site-footer"></footer>
+  <dialog class="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <noscript>Ative o JavaScript para navegar pelo catálogo e experimentar a loja FORMA.</noscript>
+  <script>
+    const fileAssets = document.querySelector('meta[name="forma-file-assets"]');
+    if (fileAssets || location.protocol === 'file:') {
+      const assets = fileAssets?.content || './dist/';
+      const content = document.querySelector('#conteudo');
+      content.textContent = 'Carregando a loja FORMA.';
+      document.documentElement.dataset.assetBase = assets;
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = assets + 'portable/forma.css';
+      const script = document.createElement('script');
+      script.src = assets + 'portable/forma.js';
+      const showBuildMessage = () => {
+        content.textContent = 'A versão local da FORMA. ainda precisa ser gerada. Na pasta do projeto, execute npm install e npm run build.';
+      };
+      script.addEventListener('error', showBuildMessage);
+      css.addEventListener('error', showBuildMessage);
+      css.addEventListener('load', () => document.body.append(script), { once: true });
+      document.head.append(css);
+    }
+  </script>
+  <!-- forma-entry -->
+</body>
+</html>
