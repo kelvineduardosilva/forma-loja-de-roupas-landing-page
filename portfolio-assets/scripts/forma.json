@@ -1,0 +1,40 @@
+{
+  "url": "http://127.0.0.1:4179/",
+  "name": "forma",
+  "ready": ".hero:not(.hero-preparing) + .categories-section",
+  "nav": ".nav-shell",
+  "fonts": ["Inter Variable", "Manrope Variable"],
+  "stillReveals": ".section-heading h2, .section-heading .eyebrow, .section-heading p, .section-heading .text-link, .category-media, .category-caption, .product-media, .product-caption > *, .collection-links h2, .collection-links > div > a, .benefits .container > div, .newsletter h2, .newsletter p, .newsletter form, .footer-brand, .footer-links nav, .footer-map-frame, .footer-map > :is(h2, p, .footer-whatsapp, .footer-map-link), .footer-bottom",
+  "fps": 30,
+  "heroSettle": 2.5,
+  "showcase": { "hold": 3, "fade": 0.6 },
+  "desktop": { "width": 1920, "height": 1080, "screenshotScale": 2, "videoScale": 1, "speed": 490 },
+  "mobile": { "width": 390, "height": 844, "screenshotScale": 3, "videoScale": 3, "speed": 390 },
+  "screenshots": [
+    { "id": "hero", "desktop": { "top": true }, "mobile": { "top": true } },
+    { "id": "categorias", "desktop": { "selector": ".categories-section .section-heading", "at": 0.135 }, "mobile": { "selector": ".categories-section .section-heading", "at": 0.12 } },
+    { "id": "novidades", "desktop": { "selector": "#novidades .section-heading", "at": 0.195 }, "mobile": { "selector": "#novidades .section-heading", "at": 0.14 } },
+    { "id": "editorial", "desktop": { "editorial": 0.34 }, "mobile": { "editorial": 0.30 } },
+    { "id": "colecoes-editorial", "desktop": { "editorial": 0.93 }, "mobile": { "editorial": 0.94 } },
+    { "id": "mais-vendidos", "desktop": { "selector": "#mais-vendidos .section-heading", "at": 0.182 }, "mobile": { "selector": "#mais-vendidos .section-heading", "at": 0.14 } },
+    { "id": "colecoes-beneficios", "desktop": { "selector": ".collection-links h2", "at": 0.18 }, "mobile": { "selector": ".collection-links h2", "at": 0.12 } },
+    { "id": "newsletter", "mobile": { "selector": ".newsletter", "at": 0.083 } },
+    { "id": "rodape", "desktop": { "bottom": true }, "mobile": { "bottom": true } }
+  ],
+  "tour": [
+    { "label": "Hero", "hold": 3 },
+    { "label": "Campanha alternativa", "click": "[data-campaign-select='1']", "hold": 1.4 },
+    { "label": "Menu mobile", "device": "mobile", "click": ".nav-tools [data-action='menu']", "open": "dialog[open]", "hold": 1.6 },
+    { "label": "Fechar menu", "device": "mobile", "click": "dialog [data-action='close']", "closed": "dialog[open]", "hold": 0.55 },
+    { "label": "Categorias", "desktop": { "selector": ".categories-section .section-heading", "at": 0.19 }, "mobile": { "selector": ".categories-section .section-heading", "at": 0.12 }, "hold": 1.35 },
+    { "label": "Novidades", "desktop": { "selector": "#novidades .section-heading", "at": 0.17 }, "mobile": { "selector": "#novidades .section-heading", "at": 0.14 }, "hold": 1.45 },
+    { "label": "Detalhes de um produto", "product": { "link": "#novidades .product-card h3 a", "ready": ".product-info h1", "photo": ".gallery-photo", "accordion": ".product-details:last-of-type > summary" } },
+    { "label": "Editorial", "desktop": { "editorial": 0.34 }, "mobile": { "editorial": 0.30 }, "hold": 1.45 },
+    { "label": "Coleções editoriais", "desktop": { "editorial": 0.93 }, "mobile": { "editorial": 0.94 }, "hold": 1.3 },
+    { "label": "Mais vendidos", "desktop": { "selector": "#mais-vendidos .section-heading", "at": 0.17 }, "mobile": { "selector": "#mais-vendidos .section-heading", "at": 0.14 }, "hold": 1.45 },
+    { "label": "Coleções e benefícios", "desktop": { "selector": ".collection-links h2", "at": 0.19 }, "mobile": { "selector": ".collection-links h2", "at": 0.12 }, "hold": 0.95 },
+    { "label": "Newsletter", "desktop": { "selector": ".newsletter", "at": 0.34 }, "mobile": { "selector": ".newsletter", "at": 0.20 }, "hold": 1.2 },
+    { "label": "Mapa e atendimento", "device": "mobile", "mobile": { "selector": ".footer-map", "at": 0.24 }, "hold": 0.9 },
+    { "label": "Rodapé", "desktop": { "bottom": true }, "mobile": { "bottom": true }, "hold": 3.2 }
+  ]
+}

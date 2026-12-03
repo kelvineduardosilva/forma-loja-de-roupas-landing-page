@@ -22,6 +22,8 @@ npm run preview -- --host 127.0.0.1 --port 4173
 
 O conteúdo de `dist/` pode ser servido em hospedagem estática, inclusive em subdiretório. As rotas usam hash e preservam filtros e pesquisa como parâmetros. É possível abrir e atualizar um endereço interno diretamente, por exemplo `/#/produto/camisa-linen`.
 
+Para publicar como Static Site no Render, use `npm ci && npm run build` como comando de build e `dist` como diretório de publicação. A política abre diretamente em `/#/informacoes/privacidade`. Como a rota está no fragmento da URL, ela funciona sem regras de reescrita.
+
 ## Implementação
 
 | Arquivo ou diretório | Responsabilidade |
@@ -29,9 +31,11 @@ O conteúdo de `dist/` pode ser servido em hospedagem estática, inclusive em su
 | `src/main.js` | Navegação, eventos, foco, diálogos e formulários |
 | `src/home.js` | Hero e seções comerciais e editoriais da página inicial |
 | `src/motion.js` | Timelines GSAP e editorial sincronizado com ScrollTrigger |
+| `src/reveals.js` | Entradas de scroll por composição, com Intersection Observer e GSAP |
 | `src/catalog.js` | Dados dos 12 produtos, valores em centavos, pesquisa e filtros |
 | `src/shop.js` e `src/ui.js` | Catálogo, produto, coleções, favoritos, sacola e componentes compartilhados |
 | `src/checkout.js` e `src/store.js` | Checkout, confirmação e estado persistido com validação |
+| `src/privacy.js` | Política de Privacidade e LGPD com sumário navegável |
 | `src/styles.css`, `src/shop.css` e `src/fonts.css` | Paleta FORMA., layout responsivo e fontes variáveis locais Manrope e Inter |
 | `public/images/` e `scripts/images.mjs` | Derivados em WebP e conversão reproduzível com Sharp |
 | `scripts/build.mjs` | Gera as entradas para hospedagem e para abertura direta por arquivo |
@@ -60,11 +64,15 @@ O hero desktop revela os três painéis em direções alternadas, amplia o centr
 
 O editorial usa a rolagem nativa. O ScrollTrigger fixa a composição durante o trecho animado, expande a panorâmica e revela dois painéis de coleção. No desktop, os painéis se abrem pelas laterais. No mobile, as máscaras sobem em sequência e a distância de rolagem é menor. A transformação é reversível. Com movimento reduzido, o hero permite troca manual e as coleções aparecem sem fixação.
 
+As demais entradas animam títulos, fotos, cards, chamadas e rodapé ao entrarem na área visível. Os cards entram em sequência na mesma fileira. A entrada convencional acontece uma vez por visita à página, e o editorial acompanha a rolagem nas duas direções. Com movimento reduzido, as novas entradas são desativadas.
+
 ## Configuração externa
 
-O mapa incorporado aponta para Ribeirão Preto, São Paulo, como região de referência. O rodapé oferece um link direto para abrir a cidade no Google Maps.
+O mapa de Ribeirão Preto, São Paulo, é carregado automaticamente quando o visitante se aproxima do rodapé. O rodapé também oferece um link direto para o Google Maps.
 
 Para ativar o atendimento, copie `.env.example` para `.env.local` e preencha `VITE_WHATSAPP_NUMBER` com DDI, DDD e número, apenas dígitos. Reinicie a aplicação ou gere outro build. Enquanto o contato estiver ausente, todos os botões mostram a mesma mensagem demonstrativa. Não há configuração de pagamento, processamento de pedidos ou envio de newsletter.
+
+Configure `VITE_PRIVACY_EMAIL` com o endereço público que recebe pedidos de privacidade. Com o e-mail ausente, a página oferece o WhatsApp se houver um número configurado. Antes da publicação oficial, informe a identidade jurídica do controlador no texto da política, valide o canal de atendimento e confirme os termos de retenção e de transferência internacional com a hospedagem.
 
 ## Validação
 
@@ -72,7 +80,7 @@ Com a prévia de produção em execução, rode `npm run qa`. A suíte usa o Goo
 
 Depois de gerar o build, `npm run qa:file` verifica a abertura direta pelo Chrome, o catálogo e a persistência da sacola.
 
-O build de produção passou com o Vite 8.4.1. A suíte em Chrome 158.0.8127.107 executou 12 grupos de verificações:
+A suíte de produção verifica, entre outros fluxos:
 
 - Máscaras, expansão, movimento interno, dois ciclos automáticos, pausa, troca manual e navegação do hero.
 - Expansão progressiva, transformação em coleções e retorno pela rolagem no editorial. As capturas incluem fases intermediárias.
@@ -80,10 +88,10 @@ O build de produção passou com o Vite 8.4.1. A suíte em Chrome 158.0.8127.107
 - Visualização rápida, favoritos e sacola após recarregamento, variantes por tamanho, remoção, quantidades, subtotal, checkout, confirmação e newsletter.
 - Larguras de 320, 375, 390, 430, 768, 1024, 1280, 1440 e 1920 px, com emulação de toque e rotação, sem rolagem horizontal nos trajetos testados.
 - Fechamento por Escape, restauração de foco e experiência com movimento reduzido.
+- Favicon em PNG, política e sumário com recarregamento direto, mapa no rodapé e preservação do WhatsApp no rodapé e em Atendimento.
+- Entradas por seção, rolagem rápida, retorno e recuperação de posição após recarregar.
 
 Um teste adicional serviu o build em subdiretório, abriu diretamente uma página interna e confirmou que o armazenamento descarta entradas inválidas. Não foram registrados erros de JavaScript ou falhas de recursos locais na suíte.
 
-O ambiente isolado bloqueou a rede do Google durante a suíte. Em uma execução de Chrome com acesso à rede, o mapa respondeu com HTTP 200 e a inspeção visual confirmou Ribeirão Preto centralizado. Os testes de layout usaram viewports emuladas do Chrome. Firefox e WebKit ficaram fora do ambiente de validação.
-
-A revisão corrigiu a largura do menu e da newsletter no mobile, a restauração da sacola ao recarregar, o primeiro quadro das máscaras e o enquadramento das coleções. A navegação usa rolagem nativa para manter o controle em dispositivos com toque.
+Os testes de layout usam viewports emuladas. A suíte registra o resultado da requisição externa quando o Google Maps é autorizado.
 

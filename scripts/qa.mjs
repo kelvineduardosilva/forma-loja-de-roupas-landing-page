@@ -59,6 +59,24 @@ async function checkWidth(page, width) {
   });
   assert.deepEqual(overflow, [], 'Overflow em ' + width);
 }
+async function scrollToEntrance(page, selector) {
+  await page.locator(selector).first().evaluate(element => {
+    const top = element.getBoundingClientRect().top + scrollY;
+    const visible = Math.min(innerHeight * .48, Math.max(64, element.offsetHeight * .22));
+    window.scrollTo(0, top - innerHeight + visible);
+  });
+}
+async function checkReveal(page, trigger, observed, property, shot) {
+  await scrollToEntrance(page, trigger);
+  await page.waitForFunction(({ observed, property }) => {
+    const element = document.querySelector(observed);
+    return Boolean(element?.style[property]);
+  }, { observed, property }, { timeout: 2500 }).catch(error => {
+    throw new Error('Entrada de scroll não observada em ' + observed, { cause: error });
+  });
+  if (shot) await screenshot(page, shot);
+  await page.waitForFunction(({ observed, property }) => !document.querySelector(observed)?.style[property], { observed, property });
+}
 async function editorialProgress(page, progress) {
   await page.waitForSelector('.editorial-motion .pin-spacer', { state: 'attached' });
   await page.evaluate(progress => {
@@ -86,6 +104,18 @@ try {
     return panel?.style.clipPath && !/^inset\(0%(?: 0%)*\)$/.test(panel.style.clipPath);
   }, null, { timeout: 12000 });
   await open(page);
+  const favicon = await page.locator('link[rel="icon"]').evaluate(link => link.href);
+  assert.equal(new URL(favicon).pathname, new URL('favicon-forma.png', base).pathname);
+  const faviconResponse = await page.request.get(favicon);
+  assert.equal(faviconResponse.status(), 200);
+  assert.match(faviconResponse.headers()['content-type'], /^image\/png/);
+  assert.ok(await page.evaluate(async url => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image.naturalWidth > 0;
+  }, favicon));
+  pass('Favicon PNG do build carrega e decodifica');
   await enterMask;
   await screenshot(page, 'hero-entrada');
   await heroReady(page);
@@ -141,6 +171,7 @@ try {
   pass('Editorial desktop: pin, expansão, transformação e rolagem reversível');
 
   await page.locator('.footer-map').scrollIntoViewIfNeeded();
+  assert.equal(await page.getByRole('button', { name: /permitir mapa|bloquear mapa/i }).count(), 0);
   await page.waitForFunction(() => document.querySelector('.footer-map iframe')?.getBoundingClientRect().width > 300);
   const map = page.locator('.footer-map iframe');
   assert.match(new URL(await map.getAttribute('src')).searchParams.get('q'), /Ribeirão Preto, São Paulo, Brasil/);
@@ -153,7 +184,57 @@ try {
   await page.getByRole('dialog').getByText('O WhatsApp desta loja demonstrativa está sem número configurado.').waitFor();
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.footer-whatsapp').evaluate(element => element === document.activeElement), true);
-  pass('Mapa e WhatsApp: cidade, alinhamento, ícone verde e estado demonstrativo com Escape');
+  assert.equal(await page.locator('.footer-map-link').getAttribute('href').then(url => new URL(url).searchParams.get('query')), 'Ribeirão Preto, São Paulo, Brasil');
+  assert.match(await text(page, '.footer-bottom'), new RegExp('© ' + await page.evaluate(() => new Date().getFullYear()) + ' FORMA'));
+  await click(page.locator('footer'), 'link', 'Política de Privacidade e LGPD');
+  const privacy = '#/informacoes/privacidade';
+  await waitRoute(page, privacy);
+  await page.getByRole('heading', { name: 'Política de Privacidade e LGPD', level: 1 }).waitFor();
+  assert.equal(await page.locator('.privacy-section').count(), 17);
+  await screenshot(page, 'privacidade-desktop');
+  const privacySection = 'Cookies e preferências de privacidade';
+  await click(page.locator('.privacy-index'), 'link', privacySection);
+  await waitRoute(page, privacy + '?secao=cookies');
+  await page.waitForFunction(() => document.activeElement.id === 'privacidade-cookies');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.privacy-index [aria-current="location"]').getByText(privacySection, { exact: true }).waitFor();
+  await page.waitForFunction(() => {
+    const top = document.getElementById('privacidade-cookies')?.getBoundingClientRect().top;
+    return top >= 65 && top <= 240;
+  });
+  await map.waitFor({ state: 'visible' });
+  assert.equal(await page.getByRole('button', { name: /permitir mapa|bloquear mapa/i }).count(), 0);
+  await click(page, 'link', 'Voltar ao início da loja');
+  await waitRoute(page, '#/');
+  pass('Política, acesso direto à seção e F5, mapa no rodapé e WhatsApp com Escape');
+
+  const scrollPage = await browser.newPage({ viewport: { width: 1440, height: 760 }, locale: 'pt-BR' });
+  observe(scrollPage);
+  await open(scrollPage);
+  await heroReady(scrollPage);
+  await checkReveal(scrollPage, '.categories-section h2', '.categories-section h2', 'clipPath', 'revelacao-titulo');
+  await checkReveal(scrollPage, '.category-card', '.category-media', 'clipPath', 'revelacao-categorias');
+  await checkReveal(scrollPage, '#novidades .product-card', '#novidades .product-media', 'transform', 'revelacao-produtos');
+  await checkReveal(scrollPage, '#mais-vendidos .product-card', '#mais-vendidos .product-media', 'transform');
+  await checkReveal(scrollPage, '.collection-links a', '.collection-links a', 'opacity');
+  await checkReveal(scrollPage, '.benefits .container > div', '.benefits .container > div', 'opacity');
+  await checkReveal(scrollPage, '.newsletter .container > div', '.newsletter h2', 'opacity');
+  await checkReveal(scrollPage, '.footer-map-frame', '.footer-map-frame', 'clipPath', 'revelacao-rodape');
+  await scrollPage.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await sleep(scrollPage, 65);
+  await scrollPage.evaluate(() => window.scrollTo(0, 0));
+  await sleep(scrollPage, 65);
+  await scrollToEntrance(scrollPage, '.category-card');
+  assert.equal(await scrollPage.locator('.category-media').first().evaluate(element => getComputedStyle(element).clipPath), 'none');
+  await scrollPage.evaluate(() => window.scrollTo(0, document.querySelector('#mais-vendidos').offsetTop + 140));
+  const scrollBeforeReload = await scrollPage.evaluate(() => scrollY);
+  await scrollPage.reload({ waitUntil: 'domcontentloaded' });
+  await scrollPage.waitForFunction(y => !!document.querySelector('.editorial .pin-spacer') && Math.abs(scrollY - y) <= 80, scrollBeforeReload);
+  await scrollPage.evaluate(() => window.scrollTo(0, 0));
+  await heroReady(scrollPage);
+  await checkWidth(scrollPage, 1440);
+  await scrollPage.close();
+  pass('Entradas por seção, máscaras, rolagem rápida, retorno e posição intermediária após F5');
 
   await page.locator('#newsletter-email').fill('email-invalido');
   await click(page, 'button', 'Inscrever-se');
@@ -276,10 +357,12 @@ try {
 
   for (const [width, height] of [[1920,1080],[1440,900],[1280,720],[1024,768],[768,1024],[430,932],[390,844],[375,667],[320,568]]) {
     await page.setViewportSize({ width, height });
-    for (const [hash, heading] of [['#/', 'Vista sua própria essência.'], ['#/catalogo', 'Todas as peças'], ['#/produto/vestido-flow', 'Vestido Flow'], ['#/colecoes', 'Coleções']]) {
+    for (const [hash, heading] of [['#/', 'Vista sua própria essência.'], ['#/catalogo', 'Todas as peças'], ['#/produto/vestido-flow', 'Vestido Flow'], ['#/colecoes', 'Coleções'], [privacy, 'Política de Privacidade e LGPD']]) {
       await open(page, hash);
       await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
       await checkWidth(page, width);
+      assert.equal(await page.locator('.site-header .whatsapp').count(), 0);
+      assert.equal(await page.locator('.footer-whatsapp svg').getAttribute('fill'), '#25D366');
     }
   }
   pass('Responsividade em nove larguras, da home às páginas internas, sem rolagem horizontal');
@@ -319,6 +402,18 @@ try {
   await mobile.setViewportSize({ width: 390, height: 844 });
   await heroReady(mobile);
   await checkWidth(mobile, 390);
+  await open(mobile, '#/informacoes/atendimento');
+  assert.equal(await mobile.locator('.inline-whatsapp svg').getAttribute('fill'), '#25D366');
+  await click(mobile.locator('main'), 'button', 'Agendar atendimento pelo WhatsApp');
+  await mobile.getByRole('dialog').waitFor();
+  await mobile.keyboard.press('Escape');
+  await open(mobile, privacy);
+  await mobile.getByRole('heading', { name: 'Política de Privacidade e LGPD', level: 1 }).waitFor();
+  await screenshot(mobile, 'privacidade-mobile');
+  await open(mobile);
+  await heroReady(mobile);
+  await checkReveal(mobile, '.category-card', '.category-media', 'clipPath', 'revelacao-mobile');
+  await checkReveal(mobile, '#novidades .product-card', '#novidades .product-media', 'transform');
   pass('Mobile touch: fotos exclusivas, alternância, editorial, menu, filtros e mudança de orientação');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -329,6 +424,10 @@ try {
   await click(page, 'button', 'Campanha 2');
   await page.waitForFunction(() => document.querySelector('.hero').dataset.campaign === '1');
   assert.equal(await page.locator('.editorial-card-copy[inert]').count(), 0);
+  await scrollToEntrance(page, '.category-card');
+  await sleep(page, 150);
+  assert.equal(await page.locator('.category-media').first().evaluate(element => element.style.clipPath), '');
+  assert.equal(await page.locator('.category-caption').first().evaluate(element => getComputedStyle(element).opacity), '1');
   pass('Movimento reduzido: composição estável, campanhas manuais e coleções acessíveis');
   assert.deepEqual(errors, []);
   console.log('Google Maps:', [...new Set(mapEvents)].join(', ') || 'nenhuma resposta observada');

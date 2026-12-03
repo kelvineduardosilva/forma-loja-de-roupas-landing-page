@@ -6,29 +6,52 @@ import { buttonLink, escape, footer, icon, iconButton, image, routes, siteHeader
 import { home } from './home.js';
 import { bagContent, bagView, catalogView, cleanFilters, collectionsView, favoritesContent, favoritesView, filtersForm, informationView, notFound, productView, quickView } from './shop.js';
 import { checkoutView, nextStep, orderView, previousStep, resetCheckout } from './checkout.js';
+import { privacyView } from './privacy.js';
 
 const main = document.querySelector('main');
 const head = document.querySelector('.site-header');
+const siteFooter = document.querySelector('.site-footer');
 const dialog = document.querySelector('.dialog');
 const toast = document.querySelector('.toast');
 const brandTitle = 'FORMA. | Vista sua própria essência.';
 const defaultDescription = document.querySelector('meta[name="description"]').content;
+const privacyPath = routes.privacy.slice(1);
+const scrollKey = 'forma:reload-scroll:v1';
+const savedScroll = readReloadScroll();
+const previousRestoration = history.scrollRestoration;
 let route = { path: '', filters: {} };
 let stopMotion;
+let stopReveals;
 
 let returnFocus;
 let modalType;
 let toastTimer;
 
 head.innerHTML = siteHeader();
-document.querySelector('.site-footer').innerHTML = footer();
+siteFooter.innerHTML = footer();
+const reveals = import('./reveals.js');
+reveals.then(({ mountReveals }) => mountReveals(siteFooter)).catch(reportMotionError);
+
+function reportMotionError(error) {
+  console.error('Falha ao iniciar as animações da FORMA.', error);
+}
+
+function readReloadScroll() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(scrollKey));
+    sessionStorage.removeItem(scrollKey);
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
+      saved?.hash === location.hash && Number.isFinite(saved.y)) return saved;
+  } catch { /* Let the browser restore the scroll if storage is unavailable. */ }
+  return null;
+}
 
 function readRoute() {
   const hash = location.hash.startsWith('#/') ? location.hash.slice(1) : '';
   const split = hash.indexOf('?');
   const path = (split < 0 ? hash : hash.slice(0, split)) || '/';
-  const filters = cleanFilters(new URLSearchParams(split < 0 ? '' : hash.slice(split + 1)));
-  return { path, filters };
+  const params = new URLSearchParams(split < 0 ? '' : hash.slice(split + 1));
+  return { path, hash: location.hash, filters: cleanFilters(params), section: params.get('secao') };
 }
 function updateMeta(title = brandTitle, description = defaultDescription) {
   document.title = title;
@@ -41,18 +64,44 @@ function go(hash) {
   else location.hash = hash;
 }
 function focusMain() { main.focus({ preventScroll: true }); }
-function renderRoute(moveFocus = false) {
+function showPrivacySection(section, moveFocus) {
+  const links = [...main.querySelectorAll('[data-privacy-section]')];
+  const current = links.find(link => link.dataset.privacySection === section);
+  for (const link of links) {
+    if (link === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  if (!current) return false;
+  const target = document.getElementById('privacidade-' + section);
+  const hash = location.hash;
+  const alignSection = () => {
+    if (target.isConnected && location.hash === hash) target.scrollIntoView({ block: 'start' });
+  };
+  alignSection();
+  if (moveFocus) {
+    target.focus({ preventScroll: true });
+  } else {
+    const alignAfterLoad = () => requestAnimationFrame(alignSection);
+    if (document.readyState === 'complete') alignAfterLoad();
+    else window.addEventListener('load', alignAfterLoad, { once: true });
+  }
+  return true;
+}
 
+function renderRoute(moveFocus = false, restoreY = null) {
   const next = readRoute();
   const wasHome = route.path === '/' || route.path === '/novidades';
   const isHome = next.path === '/' || next.path === '/novidades';
+  const samePrivacy = next.path === privacyPath && route.path === privacyPath;
   if (route.path === '/checkout' && next.path !== '/checkout') resetCheckout();
   route = next;
   if (dialog.open) closeDialog(false);
-  updateMeta();
-  if (!isHome || !wasHome || !main.querySelector('.hero')) {
+  if (!samePrivacy && (!isHome || !wasHome || !main.querySelector('.hero'))) {
+    updateMeta();
     stopMotion?.();
     stopMotion = undefined;
+    stopReveals?.();
+    stopReveals = undefined;
     const [part, id] = route.path.slice(1).split('/');
     let content;
     switch (part) {
@@ -69,28 +118,40 @@ function renderRoute(moveFocus = false) {
         if (product) updateMeta(product.name + ' | FORMA.', product.description);
         break;
       }
-      case 'informacoes': content = informationView(id); break;
+      case 'informacoes': content = route.path === privacyPath ? privacyView() : informationView(id); break;
       default: content = notFound();
     }
     main.innerHTML = content;
     if (!isHome && part !== 'produto') updateMeta((main.querySelector('h1, .empty h2')?.textContent ?? 'Loja') + ' | FORMA.');
+    const page = main.firstElementChild;
+    let ready = Promise.resolve();
     if (isHome) {
-      const hero = main.querySelector('.hero');
+      const hero = page;
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) hero.classList.add('hero-preparing');
       prioritizeHero();
-      import('./motion.js').then(({ mountMotion }) => {
-        if (!stopMotion && main.querySelector('.hero')) stopMotion = mountMotion(main);
+      ready = import('./motion.js').then(({ mountMotion }) => {
+        if (page !== main.firstElementChild) return;
+        stopMotion = mountMotion(main);
       }).catch(error => {
         hero.classList.remove('hero-preparing');
-        console.error('Falha ao iniciar as animações da FORMA.', error);
+        reportMotionError(error);
       });
     }
+    ready.then(async () => {
+      if (page !== main.firstElementChild) return;
+      if (isHome && restoreY !== null && location.hash === savedScroll.hash) window.scrollTo(0, restoreY);
+      const { mountReveals } = await reveals;
+      if (page === main.firstElementChild) stopReveals = mountReveals(main);
+    }).catch(reportMotionError);
   }
   for (const link of head.querySelectorAll('.desktop-nav a')) {
     if (link.getAttribute('href') === location.hash) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (route.path === '/novidades') {
+  if (route.path === privacyPath && showPrivacySection(route.section, moveFocus)) return;
+  if (restoreY !== null) {
+    window.scrollTo(0, restoreY);
+  } else if (route.path === '/novidades') {
     const target = document.querySelector('#novidades');
     target?.scrollIntoView({ block: 'start' });
     if (moveFocus) {
@@ -400,6 +461,18 @@ document.addEventListener('keydown', event => {
 });
 document.querySelector('.skip-link').addEventListener('click', event => { event.preventDefault(); main.scrollIntoView(); focusMain(); });
 window.addEventListener('hashchange', () => renderRoute(true));
+window.addEventListener('pagehide', event => {
+  if (event.persisted || route.hash !== location.hash) return;
+  try {
+    sessionStorage.setItem(scrollKey, JSON.stringify({ hash: location.hash, y: window.scrollY }));
+  } catch { /* Storage can be disabled. */ }
+});
+if (savedScroll && previousRestoration) {
+  history.scrollRestoration = 'manual';
+  const restoreMode = () => { history.scrollRestoration = previousRestoration; };
+  if (document.readyState === 'complete') restoreMode();
+  else window.addEventListener('load', restoreMode, { once: true });
+}
 counts();
-renderRoute();
+renderRoute(false, savedScroll?.y ?? null);
 

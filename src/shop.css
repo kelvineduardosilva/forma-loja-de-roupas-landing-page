@@ -34,6 +34,7 @@
 .active-filters a { text-decoration: underline; }
 .catalog-results .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .collection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 4vw, 60px); }
+.collection-grid > article > a:first-child { display: block; overflow: hidden; }
 .collection-grid img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: center 25%; }
 .collection-grid h2 { margin-top: 19px; font-size: clamp(28px, 3.3vw, 45px); }
 .collection-grid h2 + p { margin: 7px 0 3px; color: var(--muted); }

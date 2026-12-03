@@ -26,7 +26,7 @@ await build({
 const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const portable = source
   .replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="forma-file-assets" content="./">')
-  .replace('href="./public/favicon.svg"', 'href="./favicon.svg"')
+  .replace('href="./public/favicon-forma.png"', 'href="./favicon-forma.png"')
   .replaceAll('%BASE_URL%', './')
   .replace('<!-- forma-entry -->', '');
 await writeFile(new URL('../dist/abrir.html', import.meta.url), portable);

@@ -8,7 +8,7 @@ export default defineConfig({
       order: 'pre',
       handler(html) {
         return html
-          .replace('href="./public/favicon.svg"', 'href="/favicon.svg"')
+          .replace('href="./public/favicon-forma.png"', 'href="/favicon-forma.png"')
           .replace('<!-- forma-entry -->', '<script type="module" src="/src/main.js"></script>');
       },
     },

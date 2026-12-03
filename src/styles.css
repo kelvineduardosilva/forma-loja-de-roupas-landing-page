@@ -1,4 +1,5 @@
 @import './shop.css';
+@import './privacy.css';
 
 :root {
   --ink: #171717;
@@ -49,7 +50,7 @@ svg { width: 20px; height: 20px; flex: none; }
 .site-header { position: sticky; top: -32px; z-index: 10; background: var(--paper); }
 .announcement { display: grid; place-items: center; min-height: 32px; background: var(--ink); color: var(--paper); text-align: center; font-size: 13px; letter-spacing: .035em; padding: 4px 12px; }
 .nav-shell {
-  min-height: var(--nav-height); display: grid; grid-template-columns: auto 1fr auto;
+  min-height: var(--nav-height); display: grid; grid-template-columns: 1fr auto 1fr;
   align-items: center; gap: clamp(20px, 4.2vw, 76px); padding-inline: var(--gutter); border-bottom: 1px solid var(--rule);
 }
 .wordmark { display: inline-block; width: fit-content; font: 850 37px/.9 var(--display); letter-spacing: -.067em; white-space: nowrap; }
@@ -59,7 +60,7 @@ svg { width: 20px; height: 20px; flex: none; }
 .desktop-nav a { position: relative; font-size: 15px; font-weight: 550; padding-block: 12px; white-space: nowrap; }
 .desktop-nav a::after { content: ''; position: absolute; height: 1px; inset: auto 0 6px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .32s var(--ease); }
 .desktop-nav a:is(:hover,[aria-current])::after { transform: scaleX(1); transform-origin: left; }
-.nav-tools { gap: 4px; }
+.nav-tools { justify-self: end; gap: 4px; }
 .nav-tools [data-action="menu"] { display: none; }
 .icon-button { position: relative; display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; color: inherit; transition: background .2s, color .2s; }
 .icon-button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
@@ -68,7 +69,6 @@ svg { width: 20px; height: 20px; flex: none; }
 .whatsapp:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
 .whatsapp-icon { width: 18px; height: 18px; }
 .whatsapp-short { display: none; }
-.nav-whatsapp { margin-inline-start: 12px; white-space: nowrap; }
 .button {
   min-height: 50px; display: inline-flex; justify-content: center; align-items: center; gap: 16px;
   padding: 10px 19px; border: 1px solid transparent; font-size: 15px; font-weight: 650; line-height: 1.22;
@@ -205,14 +205,15 @@ svg { width: 20px; height: 20px; flex: none; }
 .site-footer h2 { font: 700 17px/1.35 var(--display); letter-spacing: 0; margin-bottom: 8px; }
 .footer-map { text-align: center; justify-self: center; width: 100%; max-width: 440px; }
 .footer-map p { color: #d3d0c7; font-size: 14px; margin-bottom: 13px; }
-.footer-map iframe { display: block; width: 100%; height: 210px; border: 0; background: #d6d3ca; }
+.footer-map-frame { background: var(--sand); color: var(--ink); }
+.footer-map-frame iframe { display: block; width: 100%; height: 210px; border: 0; }
 .footer-whatsapp { width: 100%; margin-top: 10px; border-color: #a19e95; }
 .footer-map-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; min-height: 32px; font-size: 14px; text-decoration: underline; }
 .footer-map-link svg { width: 15px; height: 15px; }
 .footer-links { display: flex; justify-content: end; flex-wrap: wrap; gap: 18px clamp(15px, 2vw, 34px); }
 .footer-links a { display: block; color: #d3d0c7; font-size: 14px; padding-block: 6px; }
 .footer-links a:hover { text-decoration: underline; }
-.footer-bottom { border-top: 1px solid #ffffff27; display: flex; justify-content: space-between; gap: 15px; color: #d3d0c7; font-size: 14px; padding-block: 17px; }
+.footer-bottom { border-top: 1px solid #ffffff27; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 15px; color: #d3d0c7; font-size: 14px; padding-block: 17px; }
 .toast {
   position: fixed; z-index: 13; right: var(--gutter); bottom: 22px; max-width: calc(100vw - 48px); padding: 11px 16px;
   color: var(--white); background: var(--ink); opacity: 0; visibility: hidden; transform: translateY(7px); pointer-events: none; transition: .22s;
@@ -222,21 +223,17 @@ svg { width: 20px; height: 20px; flex: none; }
   .nav-shell { gap: 15px; }
   .desktop-nav { gap: 15px; }
   .nav-tools { gap: 0; }
-  .nav-whatsapp { margin-inline-start: 7px; }
   .site-footer-grid { grid-template-columns: 1fr minmax(280px, 400px) 1fr; gap: 25px; }
 }
 @media (max-width: 960px) {
   .nav-shell { grid-template-columns: 1fr auto; }
   .desktop-nav, .nav-tools [data-action="search"], .desktop-favorites { display: none; }
   .nav-tools [data-action="menu"] { display: inline-grid; }
-  .nav-whatsapp { order: -1; margin-inline: 0 7px; }
 }
 @media (max-width: 759px) {
   :root { --gutter: 19px; --nav-height: 64px; }
   .nav-shell { padding-inline: var(--gutter); gap: 7px; }
   .nav-shell .wordmark { font-size: 31px; }
-  .nav-whatsapp .whatsapp-full { display: none; }
-  .nav-whatsapp .whatsapp-short { display: inline; }
   .hero { height: clamp(540px, 77svh, 760px); margin: 0; }
   .hero-desktop { display: none; }
   .hero-mobile { display: grid; grid-template-columns: 1fr; }
@@ -270,7 +267,6 @@ svg { width: 20px; height: 20px; flex: none; }
 }
 @media (max-width: 380px) {
   :root { --gutter: 15px; }
-  .nav-whatsapp { padding: 5px; margin-right: 3px; gap: 5px; white-space: normal; text-align: left; max-width: 122px; font-size: 13px; }
   .nav-shell .wordmark { font-size: 29px; }
   .nav-tools .icon-button { min-width: 40px; }
   .hero-actions { gap: 6px; }

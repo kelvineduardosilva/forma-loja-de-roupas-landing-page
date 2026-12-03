@@ -156,7 +156,6 @@ export function bagView() {
 export const infoPages = {
   entrega: ['Entrega', 'No checkout, a modalidade de envio tem prazo e valor ilustrativos. Os pedidos são simulados.'],
   trocas: ['Trocas e devoluções', 'Em uma loja configurada, o atendimento pode orientar trocas e devoluções a partir do número do pedido. Nesta demonstração, os pedidos e os produtos são fictícios.'],
-  privacidade: ['Privacidade', 'A sacola e os favoritos ficam no armazenamento local do seu navegador. Os dados de exemplo do checkout e da newsletter não são enviados à FORMA. O mapa incorporado é fornecido pelo Google. Você pode limpar a sacola e os favoritos pelas próprias páginas ou pelos controles do navegador.'],
   atendimento: ['Atendimento', 'A FORMA apresenta um fluxo demonstrativo de agendamento. Com um número configurado, o botão abre a conversa no WhatsApp. Ribeirão Preto é a região de referência da demonstração.'],
 };
 export function informationView(id) {

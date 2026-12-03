@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Composição dos dispositivos</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  .monitor, .phone { position: absolute; bottom: 13%; isolation: isolate; }
+  .monitor { left: 5.1%; width: var(--monitor-width); padding: 0 0 122px; }
+  .phone { right: 5.15%; width: var(--phone-width); }
+  .monitor-case, .phone-case { position: relative; z-index: 1; }
+  .monitor-case {
+    padding: 11px 11px 16px;
+    border: 1px solid #676461;
+    border-radius: 19px;
+    background: linear-gradient(176deg, #40403f 0, #1b1b1b 15%, #171717 77%, #292828 100%);
+    box-shadow: inset 0 1px 1px #ffffff70, inset 0 -2px 1px #090909,
+      0 12px 22px #19141025, 0 24px 49px #1b141528;
+  }
+  .monitor-case img { border-radius: 7px; box-shadow: 0 0 0 1px #030303; }
+  img { display: block; width: 100%; height: auto; }
+  .stand {
+    position: absolute; z-index: 0; left: 50%; bottom: 11px; translate: -50%;
+    width: 144px; height: 126px;
+    clip-path: polygon(14% 0%, 86% 0%, 98% 97%, 92% 100%, 8% 100%, 2% 97%);
+    background: linear-gradient(180deg, #252422 0%, transparent 56%, #33312b70 100%),
+      linear-gradient(90deg, #64615d 0%, #a9a6a0 8%, #8c8983 40%, #b5b0a6 77%, #77746f 100%);
+  }
+  .foot {
+    position: absolute; z-index: 1; left: 50%; bottom: 0; translate: -50%;
+    width: 345px; height: 15px; border-radius: 55% 55% 12% 12% / 72% 72% 22% 22%;
+    border-bottom: 1px solid #5b5750;
+    background: linear-gradient(180deg, #c2bdb6 0%, #9d9a93 47%, #74716b 70%, #a5a098 86%);
+    box-shadow: 0 6px 9px #26231e36, 0 13px 21px #35302925;
+  }
+  .monitor::before, .phone::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none; left: 50%; translate: -50%;
+    background: #28221b44; border-radius: 50%;
+  }
+  .monitor::before { bottom: -16px; width: 440px; height: 27px; filter: blur(18px); }
+  .phone::before { bottom: -19px; width: 100%; height: 38px; filter: blur(20px); }
+  .phone-case {
+    padding: 10px 8px;
+    border: 1px solid #807a72; border-radius: 46px;
+    background: linear-gradient(108deg, #6f6c65, #1c1c1c 4%, #262522 53%, #111110 95%, #67635e);
+    box-shadow: inset 0 0 0 2px #d4c8b761, inset 0 0 0 4px #080808,
+      0 9px 19px #211a182e, 0 19px 38px #211a182c;
+  }
+  .phone-case img { border-radius: 36px; box-shadow: 0 0 0 1px #020202; }
+  .phone-case::after {
+    content: ''; position: absolute; top: 4px; left: 50%; translate: -50%;
+    width: 20px; height: 2px; border-radius: 2px; background: #101010; box-shadow: 0 1px #67646080;
+  }
+  .button-side { position: absolute; z-index: 0; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #a9a198, #393633); }
+  .button-side.left { left: -2px; top: 19%; height: 7%; }
+  .button-side.right { right: -2px; top: 24%; height: 9%; }
+</style>
+<main>
+  <div class="monitor">
+    <div class="stand"></div><div class="foot"></div>
+    <div class="monitor-case"><img id="desktop" alt="Captura desktop"></div>
+  </div>
+  <div class="phone">
+    <div class="button-side left"></div><div class="button-side right"></div>
+    <div class="phone-case"><img id="mobile" alt="Captura mobile"></div>
+  </div>
+</main>
+</html>
